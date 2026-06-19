@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alimentador Automático de PET</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div>
+        <p class="course">PMR3402 - Sistemas Embarcados</p>
+        <h1>Alimentador automático de PET</h1>
+        <p class="subtitle">
+          Cadastro de horários, consulta da agenda e acionamento manual.
+        </p>
+      </div>
+
+      <div class="pet-card" aria-hidden="true">
+        <div class="dog-face">
+          <div class="ear ear-left"></div>
+          <div class="ear ear-right"></div>
+          <div class="eye eye-left"></div>
+          <div class="eye eye-right"></div>
+          <div class="nose"></div>
+          <div class="smile"></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="grid">
+      <article class="card status-card">
+        <div class="card-header">
+          <h2>Status do sistema</h2>
+          <span id="connectionBadge" class="badge badge-ok hidden">Online</span>
+        </div>
+
+        <div class="status-list">
+          <div>
+            <span>Hora atual</span>
+            <strong id="currentTime">--:--:--</strong>
+          </div>
+
+          <div>
+            <span>Data do RTC</span>
+            <strong id="currentDate">---- -- --</strong>
+          </div>
+
+          <div>
+            <span>Próxima alimentação</span>
+            <strong id="nextFeed">--:--</strong>
+          </div>
+
+          <div>
+            <span>Estado</span>
+            <strong id="systemState">Aguardando agenda</strong>
+          </div>
+
+          <div>
+            <span>Quantidade de horários</span>
+            <strong id="scheduleCount">0</strong>
+          </div>
+
+          <div>
+            <span>Energia</span>
+            <strong id="powerMode">Rede elétrica</strong>
+          </div>
+
+          <div>
+            <span>RTC</span>
+            <strong id="rtcStatus">Válido</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="card form-card">
+        <h2>Adicionar horário</h2>
+
+        <form id="scheduleForm">
+          <label for="timeInput">Horário</label>
+          <input id="timeInput" type="time" required />
+
+          <label for="durationInput">Duração da dosagem em segundos</label>
+          <input
+            id="durationInput"
+            type="number"
+            min="1"
+            max="60"
+            value="30"
+            required
+          />
+
+          <button type="submit" class="button primary">
+            Adicionar à lista
+          </button>
+        </form>
+
+        <p class="hint">
+          Sugestão inicial: use 30 segundos para teste real. O limite máximo configurável é 60 segundos.
+        </p>
+      </article>
+    </section>
+
+    <section class="card schedule-card">
+      <div class="card-header">
+        <h2>Horários cadastrados</h2>
+        <button id="clearButton" class="button ghost" type="button">
+          Limpar lista
+        </button>
+      </div>
+
+      <div id="emptyState" class="empty">
+        Nenhum horário cadastrado ainda.
+      </div>
+
+      <div id="scheduleList" class="schedule-list"></div>
+    </section>
+
+    <section id="integrationPanel" class="card integration-card">
+        <div class="card-header">
+            <h2>Painel de integração com ESP32</h2>
+            <span class="badge badge-info">API simulada</span>
+        </div>
+
+        <p class="integration-text">
+            Esta seção mostra o formato dos dados que a página enviará ao ESP32.
+            No modo real, o botão “Salvar agenda” enviará este JSON para
+            <strong>POST /api/schedules</strong>.
+        </p>
+
+        <div class="endpoint-grid">
+            <div class="endpoint-item">
+            <span class="method get">GET</span>
+            <code>/api/status</code>
+            <small>Consulta hora, estado e próxima alimentação.</small>
+            </div>
+
+            <div class="endpoint-item">
+            <span class="method get">GET</span>
+            <code>/api/schedules</code>
+            <small>Consulta horários salvos no ESP32.</small>
+            </div>
+
+            <div class="endpoint-item">
+            <span class="method post">POST</span>
+            <code>/api/schedules</code>
+            <small>Envia a nova agenda para validação e persistência.</small>
+            </div>
+
+            <div class="endpoint-item">
+            <span class="method post">POST</span>
+            <code>/api/feed-now</code>
+            <small>Solicita alimentação manual imediata.</small>
+            </div>
+        </div>
+
+        <div class="payload-header">
+            <h3>Prévia do JSON da agenda</h3>
+            <button id="copyPayloadButton" class="button ghost" type="button">
+            Copiar JSON
+            </button>
+        </div>
+
+        <pre id="payloadPreview" class="payload-preview">{}</pre>
+    </section>
+
+    <section id="demoPanel" class="card demo-card">
+      <div class="card-header">
+        <h2>Modo demonstração e eventos</h2>
+        <span class="badge badge-warning">Sem hardware</span>
+      </div>
+
+      <p class="integration-text">
+        Enquanto o ESP32 não está conectado, esta área permite simular eventos importantes
+        do alimentador, como queda de energia, retorno da fonte, erro no RTC e alimentação
+        automática concluída.
+      </p>
+
+      <div class="demo-actions">
+        <button id="simulateBatteryButton" class="button ghost" type="button">
+          Simular queda de energia
+        </button>
+
+        <button id="simulatePowerReturnButton" class="button ghost" type="button">
+          Simular retorno da energia
+        </button>
+
+        <button id="simulateRtcErrorButton" class="button ghost" type="button">
+          Simular erro no RTC
+        </button>
+
+        <button id="simulateAutoFeedButton" class="button ghost" type="button">
+          Simular alimentação automática
+        </button>
+
+        <button id="restoreSystemButton" class="button primary" type="button">
+          Restaurar sistema
+        </button>
+      </div>
+
+      <div class="event-header">
+        <h3>Histórico de eventos simulados</h3>
+
+        <button id="clearEventsButton" class="button ghost" type="button">
+          Limpar eventos
+        </button>
+      </div>
+
+      <div id="eventLog" class="event-log">
+        <div class="empty">Nenhum evento registrado ainda.</div>
+      </div>
+    </section>
+
+    <section class="actions">
+      <button id="saveButton" class="button primary large" type="button">
+        Salvar agenda
+      </button>
+
+      <button id="feedNowButton" class="button danger large" type="button">
+        Alimentar agora
+      </button>
+    </section>
+
+    <section id="messageBox" class="message hidden" role="status"></section>
+
+    <footer class="footer hidden" id="footerInfo">
+      <span>Alimentador automático de PET</span>
+      <span>Interface local do ESP32</span>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

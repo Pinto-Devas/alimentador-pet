@@ -1,0 +1,42 @@
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+.vscode/.browse.c_cpp.db*
+.vscode/c_cpp_properties.json
+.vscode/launch.json
+.vscode/ipch/
+
+# Build / cache
+build/
+dist/
+.cache/
+tmp/
+temp/
+
+# Backups locais
+backups/
+*backup*
+*-backup.*
+main-antes-*.cpp
+*-antes-*.html
+*-antes-*.css
+*-antes-*.js
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+
+# Arquivos compactados temporários
+*.zip
+*.rar
+*.7z
+
+# Segredos locais
+secrets.h
+wifi_config.h
+.env
